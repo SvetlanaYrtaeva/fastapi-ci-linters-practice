@@ -8,3 +8,6 @@ app = Flask(__name__)
 def test_function():
     now = datetime.datetime.now().utcnow()
     return f'Это тестовая страничка, ответ сгенерирован в {now}'
+
+if __name__ == '__main__':
+    app.run(debug=True)
