@@ -1,5 +1,4 @@
-import sys
-
+import  sys
 
 def decrypt(encryption: str) -> str:
     result: list = []
