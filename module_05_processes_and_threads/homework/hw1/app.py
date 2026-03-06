@@ -1,53 +1,49 @@
-"""
-Консольная утилита lsof (List Open Files) выводит информацию о том, какие файлы используют какие-либо процессы.
-Эта команда может рассказать много интересного, так как в Unix-подобных системах всё является файлом.
-
-Но нам пока нужна лишь одна из её возможностей.
-Запуск lsof -i :port выдаст список процессов, занимающих введённый порт.
-Например, lsof -i :5000.
-
-Как мы с вами выяснили, наш сервер отказывается запускаться, если кто-то занял его порт. Напишите функцию,
-которая на вход принимает порт и запускает по нему сервер. Если порт будет занят,
-она должна найти процесс по этому порту, завершить его и попытаться запустить сервер ещё раз.
-"""
+import os
+import signal
+import subprocess
+import time
 from typing import List
-
 from flask import Flask
 
 app = Flask(__name__)
 
 
 def get_pids(port: int) -> List[int]:
-    """
-    Возвращает список PID процессов, занимающих переданный порт
-    @param port: порт
-    @return: список PID процессов, занимающих порт
-    """
     if not isinstance(port, int):
-        raise ValueError
+        raise ValueError("port must be int")
 
     pids: List[int] = []
-    ...
+    try:
+        result = subprocess.run(
+            ['lsof', '-ti', f':{port}'],
+            capture_output=True,
+            text=True,
+            check=False
+        )
+        output = result.stdout.strip()
+        if output:
+            for line in output.splitlines():
+                line = line.strip()
+                if line:
+                    pids.append(int(line))
+    except (ValueError, FileNotFoundError):
+        pass
     return pids
 
 
 def free_port(port: int) -> None:
-    """
-    Завершает процессы, занимающие переданный порт
-    @param port: порт
-    """
-    pids: List[int] = get_pids(port)
-    ...
+    pids = get_pids(port)
+    for pid in pids:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    time.sleep(0.2)
 
 
 def run(port: int) -> None:
-    """
-    Запускает flask-приложение по переданному порту.
-    Если порт занят каким-либо процессом, завершает его.
-    @param port: порт
-    """
     free_port(port)
-    app.run(port=port)
+    app.run(port=port, debug=False)
 
 
 if __name__ == '__main__':
