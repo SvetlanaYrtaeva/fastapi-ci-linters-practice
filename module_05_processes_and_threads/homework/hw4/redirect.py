@@ -1,6 +1,7 @@
 import sys
+import traceback
 from types import TracebackType
-from typing import Type, Literal, IO, Optional
+from typing import Type, IO, Optional
 
 
 class Redirect:
@@ -26,7 +27,12 @@ class Redirect:
             exc_type: Type[BaseException] | None,
             exc_val: BaseException | None,
             exc_tb: TracebackType | None
-    ) -> Literal[False]:
+    ) -> bool | None:
+        if self.stderr:
+            sys.stderr.write(traceback.format_exc())
+            sys.stderr.flush()
+
         sys.stdout = self._old_stdout
         sys.stderr = self._old_stderr
-        return False
+        if self.stderr:
+            return True
