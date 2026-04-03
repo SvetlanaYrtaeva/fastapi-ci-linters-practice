@@ -9,11 +9,11 @@ DATA: List[dict] = [
 
 
 class Book:
-
-    def __init__(self, id: int, title: str, author: str) -> None:
+    def __init__(self, id: int, title: str, author: str, views: int = 0) -> None:
         self.id: int = id
         self.title: str = title
         self.author: str = author
+        self.views: int = views
 
     def __getitem__(self, item: str) -> Any:
         return getattr(self, item)
@@ -23,41 +23,40 @@ def init_db(initial_records: List[dict]) -> None:
     with sqlite3.connect('table_books.db') as conn:
         cursor: sqlite3.Cursor = conn.cursor()
         cursor.execute(
-            """
-            SELECT name FROM sqlite_master
-            WHERE type='table' AND name='table_books'; 
-            """
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='table_books'"
         )
         exists: Optional[tuple[str,]] = cursor.fetchone()
-        # now in `exist` we have tuple with table name if table really exists in DB
+
         if not exists:
-            cursor.executescript(
+            cursor.execute(
                 """
-                CREATE TABLE `table_books` (
+                CREATE TABLE table_books (
                     id INTEGER PRIMARY KEY AUTOINCREMENT, 
                     title TEXT, 
-                    author TEXT
+                    author TEXT,
+                    views INTEGER DEFAULT 0
                 )
                 """
             )
             cursor.executemany(
-                """
-                INSERT INTO `table_books`
-                (title, author) VALUES (?, ?)
-                """,
-                [
-                    (item['title'], item['author'])
-                    for item in initial_records
-                ]
+                "INSERT INTO table_books (title, author, views) VALUES (?, ?, 0)",
+                [(item['title'], item['author']) for item in initial_records]
             )
+        else:
+            cursor.execute("PRAGMA table_info(table_books)")
+            columns = [col[1] for col in cursor.fetchall()]
+            if 'views' not in columns:
+                cursor.execute("ALTER TABLE table_books ADD COLUMN views INTEGER DEFAULT 0")
 
 
 def get_all_books() -> List[Book]:
     with sqlite3.connect('table_books.db') as conn:
-        cursor: sqlite3.Cursor = conn.cursor()
-        cursor.execute(
-            """
-            SELECT * from `table_books`
-            """
-        )
-        return [Book(*row) for row in cursor.fetchall()]
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM table_books")
+        books = []
+        for row in cursor.fetchall():
+            book_id, title, author, views = row
+            cursor.execute("UPDATE table_books SET views = views + 1 WHERE id = ?", (book_id,))
+            books.append(Book(book_id, title, author, views + 1))
+        conn.commit()
+        return books

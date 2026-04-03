@@ -1,21 +1,43 @@
 {% extends "base.html" %}
-
 {% block content %}
 <div class="form-style-10">
-    <h1>Add new book!<span>Fill the fields and and new books to the DB!</span></h1>
-    <form action="/books/form" method="post">
-        <div class="section"><span>1</span>Book title</div>
+    <h1>Add new book!<span>Заполните поля</span></h1>
+    <form method="POST">
+        {{ form.csrf_token if form }}
+        <div class="section"><span>1</span>{{ form.book_title.label if form else 'Book title' }}</div>
         <div class="inner-wrap">
-            <label>Book title<input type="text" name="book_title"/></label>
+            {% if form %}
+                {{ form.book_title(class="form-control") }}
+                {% if form.book_title.errors %}
+                    {% for error in form.book_title.errors %}
+                        <span style="color: red;">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            {% else %}
+                <input type="text" name="book_title"/>
+            {% endif %}
         </div>
 
-        <div class="section"><span>2</span>Author full name</div>
+        <div class="section"><span>2</span>{{ form.author_name.label if form else 'Author name' }}</div>
         <div class="inner-wrap">
-            <label>Author full name<input type="text" name="author_name"/></label>
+            {% if form %}
+                {{ form.author_name(class="form-control") }}
+                {% if form.author_name.errors %}
+                    {% for error in form.author_name.errors %}
+                        <span style="color: red;">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            {% else %}
+                <input type="text" name="author_name"/>
+            {% endif %}
         </div>
 
         <div class="button-section">
-            <input type="submit" name="Add new book"/>
+            {% if form %}
+                {{ form.submit }}
+            {% else %}
+                <input type="submit" value="Add new book"/>
+            {% endif %}
         </div>
     </form>
 </div>
