@@ -1,0 +1,4 @@
+SELECT DISTINCT battle
+FROM Outcomes o
+JOIN Ships s ON o.ship = s.name
+WHERE s.class = 'Kongo';

@@ -146,6 +146,5 @@ def prepare_tables():
                 orders
             )
 
-
 if __name__ == '__main__':
     prepare_tables()
