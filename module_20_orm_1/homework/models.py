@@ -1,5 +1,7 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Float, Boolean, Date, DateTime
+from sqlalchemy import (
+    Column, Integer, String, Float, Boolean, Date, DateTime,
+)
 from sqlalchemy.ext.hybrid import hybrid_property
 from flask_sqlalchemy import SQLAlchemy
 
@@ -37,11 +39,11 @@ class Student(db.Model):
 
     @classmethod
     def has_scholarship(cls):
-        return cls.query.filter(cls.scholarship == True).all()
+        return db.session.query(cls).filter(cls.scholarship == True).all()
 
     @classmethod
     def above_average_score(cls, threshold):
-        return cls.query.filter(cls.average_score > threshold).all()
+        return db.session.query(cls).filter(cls.average_score > threshold).all()
 
 
 class ReceivingBook(db.Model):
@@ -61,3 +63,19 @@ class ReceivingBook(db.Model):
         else:
             delta = now - self.date_of_issue
         return delta.days
+
+    @count_date_with_book.expression
+    def count_date_with_book(cls):
+        from sqlalchemy import case, func
+
+        now = func.current_timestamp()
+        date_return = cls.date_of_return
+        date_issue = cls.date_of_issue
+
+        effective_return = case(
+            (date_return.is_(None), now),
+            else_=date_return
+        )
+
+        diff = func.julianday(effective_return) - func.julianday(date_issue)
+        return func.cast(diff, Integer)
