@@ -1,5 +1,5 @@
 #!/bin/sh
+set -e
 
-cd /app
-
-gunicorn -w 2 -b 0.0.0.0:5000 app.main:app
+cd /project
+gunicorn app.routes:app --bind 0.0.0.0:5000 --timeout 600 --workers 2
