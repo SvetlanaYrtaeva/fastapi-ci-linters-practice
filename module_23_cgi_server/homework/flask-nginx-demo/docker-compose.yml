@@ -1,0 +1,19 @@
+services:
+  flask_app:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./materials:/app/materials
+    environment:
+      - FLASK_ENV=development
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - C:\Users\yurta\PycharmProjects\python_advanced\module_23_cgi_server\materials\static_files_serving:/app/materials/static_files_serving
+    depends_on:
+      - flask_app
