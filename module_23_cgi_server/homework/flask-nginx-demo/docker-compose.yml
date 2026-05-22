@@ -1,0 +1,17 @@
+services:
+  flask-app:
+    build: .
+    container_name: flask_nginx_demo
+    expose:
+      - "5000"
+
+  nginx:
+    image: nginx:latest
+    container_name: flask_nginx_proxy
+    ports:
+      - "8080:80"
+    volumes:
+      - C:/Users/yurta/PycharmProjects/python_advanced/module_23_cgi_server/materials/static_files_serving/static:/project/static_external
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - flask-app
