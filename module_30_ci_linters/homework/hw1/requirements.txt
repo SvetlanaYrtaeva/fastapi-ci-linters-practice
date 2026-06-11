@@ -6,3 +6,4 @@ isort==5.13.2
 black==24.1.0
 mypy==1.8.0
 httpx==0.26.0
+pydantic==2.5.0
